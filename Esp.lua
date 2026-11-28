@@ -735,12 +735,6 @@ getgenv().Library = {
                     Size = Dim2(0, 0, 0, 0),
                 })
 
-                self:CreateObjects("UIStroke", {
-                    Parent = Objects["TargetName"],
-                    Color = Color3.fromRGB(0, 0, 0),
-                    LineJoinMode = Enum.LineJoinMode.Miter,
-                })
-
                 Objects["Distance"] = self:CreateObjects("TextLabel", {
                     Parent = Objects["TargetInfoHolder"],
                     FontFace = Library.TahomaBold,
@@ -755,12 +749,6 @@ getgenv().Library = {
                     ZIndex = 5,
                     AutomaticSize = Enum.AutomaticSize.XY,
                     Size = Dim2(0, 0, 0, 0),
-                })
-
-                self:CreateObjects("UIStroke", {
-                    Parent = Objects["Distance"],
-                    Color = Color3.fromRGB(0, 0, 0),
-                    LineJoinMode = Enum.LineJoinMode.Miter,
                 })
 
                 Objects["WalkFlag"] = self:CreateObjects("TextLabel", {
