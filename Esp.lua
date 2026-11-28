@@ -104,6 +104,10 @@ getgenv().Library = {
 				['Enabled'] = true,
 				['Color'] = Color3.fromRGB(255, 255, 255),
 			},
+
+			['Flags'] = {
+				['Enabled'] = true,
+			},
 		},
 	}
 }
@@ -718,7 +722,7 @@ getgenv().Library = {
                 Objects["TargetName"] = self:CreateObjects("TextLabel", {
                     Parent = Objects["TargetInfoHolder"],
                     FontFace = Library.TahomaBold,
-                    TextSize = 12,
+                    TextSize = 10,
                     LayoutOrder = 1,
                     TextColor3 = Table['Texts']['Name']['Color'],
                     Text = "",
@@ -740,7 +744,7 @@ getgenv().Library = {
                 Objects["Distance"] = self:CreateObjects("TextLabel", {
                     Parent = Objects["TargetInfoHolder"],
                     FontFace = Library.TahomaBold,
-                    TextSize = 12,
+                    TextSize = 10,
                     LayoutOrder = 2,
                     TextColor3 = Table['Texts']['Distance']['Color'],
                     Text = "",
@@ -1083,6 +1087,12 @@ getgenv().Library = {
                     Objects['JumpFlag'].Visible = false;
 
                     Data['Conns']['MoveDir'] = Humanoid:GetPropertyChangedSignal('MoveDirection'):Connect(function()
+                        if not Table['Texts']['Flags']['Enabled'] then
+                            Data['WalkActive'] = false;
+                            Objects['WalkFlag'].Visible = false;
+                            return;
+                        end;
+
                         local Walking = Humanoid.MoveDirection ~= ZeroVector3;
 
                         if Walking and not Data['WalkActive'] then
@@ -1107,6 +1117,12 @@ getgenv().Library = {
                     end)
 
                     Data['Conns']['StateChange'] = Humanoid.StateChanged:Connect(function(_, NewState)
+                        if not Table['Texts']['Flags']['Enabled'] then
+                            Data['JumpActive'] = false;
+                            Objects['JumpFlag'].Visible = false;
+                            return;
+                        end;
+
                         local Jumping = NewState == Enum.HumanoidStateType.Jumping or NewState == Enum.HumanoidStateType.Freefall
 
                         if Jumping and not Data['JumpActive'] then
@@ -1209,6 +1225,11 @@ getgenv().Library = {
 
         function Library:Update(Player, Data)
             local Objects = Data['Objects']
+
+            if not Table['Texts']['Flags']['Enabled'] then
+                Objects['WalkFlag'].Visible = false
+                Objects['JumpFlag'].Visible = false
+            end
 
             if not Data['RootPart'] then
                 if Objects['TargetHolder'].Visible then
@@ -1422,7 +1443,7 @@ getgenv().Library = {
                 end
 
                 if Data['LastDist'] ~= Distance then
-                    Objects['Distance'].Text = Format('[%d studs]', Distance)
+                    Objects['Distance'].Text = Format('[%d stds]', Distance)
                     Data['LastDist'] = Distance
                 end
 
