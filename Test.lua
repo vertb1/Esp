@@ -1,4 +1,4 @@
-local ESP = loadstring(game:HttpGet("https://raw.githubusercontent.com/BufferExploiters/EspLibrary5/refs/heads/main/esp/esp.lua"))()
+local ESP = loadstring(game:HttpGet("https://raw.githubusercontent.com/vertb1/Esp/refs/heads/main/Esp.lua"))()
 
 local Config = ESP.Table
 
