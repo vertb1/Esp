@@ -699,11 +699,27 @@ getgenv().Library = {
             end
 
             do
-                Objects["TargetName"] = self:CreateObjects("TextLabel", {
+                Objects["TargetInfoHolder"] = self:CreateObjects("Frame", {
                     Parent = Objects["TopTextHolder"],
+                    AutomaticSize = Enum.AutomaticSize.XY,
+                    BackgroundTransparency = 1,
+                    Size = Dim2(0, 0, 0, 0),
+                })
+
+                self:CreateObjects("UIListLayout", {
+                    Parent = Objects["TargetInfoHolder"],
+                    FillDirection = Enum.FillDirection.Horizontal,
+                    HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                    VerticalAlignment = Enum.VerticalAlignment.Center,
+                    Padding = Dim(0, 4),
+                    SortOrder = Enum.SortOrder.LayoutOrder,
+                })
+
+                Objects["TargetName"] = self:CreateObjects("TextLabel", {
+                    Parent = Objects["TargetInfoHolder"],
                     FontFace = Library.TahomaBold,
                     TextSize = 12,
-                    LayoutOrder = 2,
+                    LayoutOrder = 1,
                     TextColor3 = Table['Texts']['Name']['Color'],
                     Text = "",
                     TextXAlignment = Enum.TextXAlignment.Center,
@@ -722,9 +738,9 @@ getgenv().Library = {
                 })
 
                 Objects["Distance"] = self:CreateObjects("TextLabel", {
-                    Parent = Objects["BottomTextHolder"],
-                    FontFace = Library.SmallestPixel,
-                    TextSize = 9,
+                    Parent = Objects["TargetInfoHolder"],
+                    FontFace = Library.TahomaBold,
+                    TextSize = 12,
                     LayoutOrder = 2,
                     TextColor3 = Table['Texts']['Distance']['Color'],
                     Text = "",
@@ -1384,7 +1400,7 @@ getgenv().Library = {
                 local DisplayName = Player.DisplayName
 
                 if Data['LastDisplayName'] ~= DisplayName then
-                    Objects['TargetName'].Text = DisplayName
+                    Objects['TargetName'].Text = Format('[%s]', DisplayName)
                     Data['LastDisplayName'] = DisplayName
                 end
 
@@ -1406,7 +1422,7 @@ getgenv().Library = {
                 end
 
                 if Data['LastDist'] ~= Distance then
-                    Objects['Distance'].Text = Format('%dst', Distance)
+                    Objects['Distance'].Text = Format('[%d studs]', Distance)
                     Data['LastDist'] = Distance
                 end
 
