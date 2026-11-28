@@ -39,18 +39,21 @@ getgenv().Library = {
 	['Table'] = {
 		['Enabled'] = true,
 		['Distance'] = 7520,
+		['TeamCheck'] = {
+			['Enabled'] = false,
+		},
 
 		['Boxes'] = {
 			['Enabled'] = true,
 
-			['Bounding Box'] = {
+			['BoundingBox'] = {
 				['Enabled'] = true,
-				['IncludeAcsessories'] = false,
+				['IncludeAccessories'] = false,
 				['BoxX'] = 0,
 				['BoxY'] = 0,
 			},
 
-			['Box Glow'] = {
+			['BoxGlow'] = {
 				['Enabled'] = true,
 				['Top'] = Color3.fromRGB(255, 255, 255),
 				['Bot'] = Color3.fromRGB(255, 255, 255),
@@ -71,14 +74,14 @@ getgenv().Library = {
 		},
 
 		['Bars'] = {
-			['Health Bar'] = {
+			['HealthBar'] = {
 				['Enabled'] = true,
 				['Top'] = Color3.fromRGB(0, 255, 0),
 				['Mid'] = Color3.fromRGB(255, 170, 0),
 				['Bot'] = Color3.fromRGB(255, 0, 0),
 			},
 
-			['Armor Bar'] = {
+			['ArmorBar'] = {
 				['Enabled'] = false,
 				['Top'] = Color3.fromRGB(255, 255, 255),
 				['Mid'] = Color3.fromRGB(220, 220, 220),
@@ -164,7 +167,7 @@ getgenv().Library = {
             Library.SmallestPixel = Font.new(Fonts.SmallestPixel, Enum.FontWeight.Regular, Enum.FontStyle.Normal);
         end
 
-        Library.__index = Library; print("hello")
+        Library.__index = Library
 
         function Library:CreateObjects(Name, Prop)
             local New = Instance.new(Name);
@@ -598,9 +601,9 @@ getgenv().Library = {
                     Parent = Objects["HealthBar"],
                     Rotation = 90,
                     Color = ColorSequence.new({
-                        ColorSequenceKeypoint.new(0, Table['Bars']['Health Bar']['Top']),
-                        ColorSequenceKeypoint.new(0.5, Table['Bars']['Health Bar']['Mid']),
-                        ColorSequenceKeypoint.new(1, Table['Bars']['Health Bar']['Bot']),
+                        ColorSequenceKeypoint.new(0, Table['Bars']['HealthBar']['Top']),
+                        ColorSequenceKeypoint.new(0.5, Table['Bars']['HealthBar']['Mid']),
+                        ColorSequenceKeypoint.new(1, Table['Bars']['HealthBar']['Bot']),
                     }),
                     Transparency = NumSeq({NumKey(0, 0), NumKey(1, 0)}),
                 })
@@ -664,9 +667,9 @@ getgenv().Library = {
                     Parent = Objects["ArmorBar"],
                     Rotation = 0,
                     Color = ColorSequence.new({
-                        ColorSequenceKeypoint.new(0, Table['Bars']['Armor Bar']['Top']),
-                        ColorSequenceKeypoint.new(0.5, Table['Bars']['Armor Bar']['Mid']),
-                        ColorSequenceKeypoint.new(1, Table['Bars']['Armor Bar']['Bot']),
+                        ColorSequenceKeypoint.new(0, Table['Bars']['ArmorBar']['Top']),
+                        ColorSequenceKeypoint.new(0.5, Table['Bars']['ArmorBar']['Mid']),
+                        ColorSequenceKeypoint.new(1, Table['Bars']['ArmorBar']['Bot']),
                     }),
                     Transparency = NumSeq({NumKey(0, 0), NumKey(1, 0)}),
                 })
@@ -821,7 +824,7 @@ getgenv().Library = {
                 return nil, nil, nil, nil, false;
             end;
 
-            local BoundingBox = Table['Boxes']['Bounding Box'];
+            local BoundingBox = Table['Boxes']['BoundingBox'];
 
             if BoundingBox['Enabled'] then
                 local Children = Data['Children'];
@@ -920,7 +923,7 @@ getgenv().Library = {
                 ['LastY'] = nil,
                 ['WalkActive'] = false,
                 ['JumpActive'] = false,
-                ['IncludeAccessories'] = Table['Boxes']['Bounding Box']['IncludeAcsessories'],
+                ['IncludeAccessories'] = Table['Boxes']['BoundingBox']['IncludeAccessories'],
                 ['LastGlowTop'] = nil,
                 ['LastGlowBot'] = nil,
                 ['LastGlowT1'] = nil,
@@ -1198,6 +1201,25 @@ getgenv().Library = {
                 return
             end
 
+            if Table['TeamCheck']['Enabled'] then
+                local PlayerTeam = Player.Team
+                local LocalTeam = LocalPlayer.Team
+
+                local SameTeam = PlayerTeam and LocalTeam and PlayerTeam == LocalTeam
+                local SameTeamColor = not PlayerTeam
+                    and not LocalTeam
+                    and Player.TeamColor
+                    and LocalPlayer.TeamColor
+                    and Player.TeamColor == LocalPlayer.TeamColor
+
+                if not Player.Neutral and not LocalPlayer.Neutral and (SameTeam or SameTeamColor) then
+                    if Objects['TargetHolder'].Visible then
+                        Objects['TargetHolder'].Visible = false
+                    end
+                    return
+                end
+            end
+
             if not Data['Alive'] then
                 if Objects['TargetHolder'].Visible then
                     Objects['TargetHolder'].Visible = false
@@ -1256,13 +1278,13 @@ getgenv().Library = {
             local TextsCfg = Table['Texts']
 
             if BoxesCfg['Enabled'] then
-                if BoxesCfg['Box Glow']['Enabled'] then
+                if BoxesCfg['BoxGlow']['Enabled'] then
                     if Objects['BoxGlow'].ImageTransparency ~= 0 then
                         Objects['BoxGlow'].ImageTransparency = 0
                     end
 
-                    local GlowTop = BoxesCfg['Box Glow']['Top']
-                    local GlowBot = BoxesCfg['Box Glow']['Bot']
+                    local GlowTop = BoxesCfg['BoxGlow']['Top']
+                    local GlowBot = BoxesCfg['BoxGlow']['Bot']
 
                     if Data['LastGlowTop'] ~= GlowTop or Data['LastGlowBot'] ~= GlowBot then
                         Objects['BoxGlowGradient'].Color = ColorSequence.new({
@@ -1273,8 +1295,8 @@ getgenv().Library = {
                         Data['LastGlowBot'] = GlowBot
                     end
 
-                    local T1 = BoxesCfg['Box Glow']['Transparency'][1]
-                    local T2 = BoxesCfg['Box Glow']['Transparency'][2]
+                    local T1 = BoxesCfg['BoxGlow']['Transparency'][1]
+                    local T2 = BoxesCfg['BoxGlow']['Transparency'][2]
 
                     if Data['LastGlowT1'] ~= T1 or Data['LastGlowT2'] ~= T2 then
                         Objects['BoxGlowGradient'].Transparency = NumSeq({NumKey(0, T1), NumKey(1, T2)})
@@ -1400,8 +1422,8 @@ getgenv().Library = {
                 end
             end
 
-            local HealthCfg = Table['Bars']['Health Bar']
-            local ArmorCfg = Table['Bars']['Armor Bar']
+            local HealthCfg = Table['Bars']['HealthBar']
+            local ArmorCfg = Table['Bars']['ArmorBar']
 
             if HealthCfg['Enabled'] then
                 local Health = Data['Health'] or 0
